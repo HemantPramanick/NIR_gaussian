@@ -7,3 +7,5 @@ diff_rasterization/dist
 tensorboard_3d
 screenshots*.pth
 Depth-Anything-V2/checkpoints/
+*.pth
+Depth-Anything-V2/checkpoints/
