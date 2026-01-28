@@ -471,3 +471,22 @@ class GaussianModel:
     def add_densification_stats(self, viewspace_point_tensor, update_filter):
         self.xyz_gradient_accum[update_filter] += torch.norm(viewspace_point_tensor.grad[update_filter,:2], dim=-1, keepdim=True)
         self.denom[update_filter] += 1
+
+    def freeze_geometry_unfreeze_color(self):
+        self._xyz.requires_grad_(True)
+        self._scaling.requires_grad_(True)
+        self._rotation.requires_grad_(True)
+        self._features_dc.requires_grad_(True)
+        self._features_rest.requires_grad_(True)
+        self._opacity.requires_grad_(True)
+
+    def unfreeze_geometry_freeze_color(self):
+        self._xyz.requires_grad_(True)
+        self._scaling.requires_grad_(True)
+        self._rotation.requires_grad_(True)
+        self._opacity.requires_grad_(True)
+        self._features_dc.requires_grad_(False)
+        self._features_rest.requires_grad_(False)
+
+
+

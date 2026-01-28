@@ -10,7 +10,7 @@
 #
 
 import torch
-from scene import Scene
+from scene import Scene_1, Scene_2
 import os
 from tqdm import tqdm
 from os import makedirs
@@ -47,18 +47,21 @@ def render_set(model_path, name, iteration, views, gaussians, pipeline, backgrou
 
 def render_sets(dataset : ModelParams, iteration : int, pipeline : PipelineParams, skip_train : bool, skip_test : bool, separate_sh: bool):
     with torch.no_grad():
-        gaussians = GaussianModel(dataset.sh_degree)
-        scene = Scene(dataset, gaussians, load_iteration=iteration, shuffle=False)
+        gaussians_images = GaussianModel(dataset.sh_degree)
+        scene_images = Scene_1(dataset, gaussians_images, load_iteration=iteration, shuffle=False)
+
+        gaussians_nir = GaussianModel(dataset.sh_degree)
+        scene_nir = Scene_2(dataset, gaussians_nir, load_iteration=iteration, shuffle=False)
 
         bg_color = [1,1,1] if dataset.white_background else [0, 0, 0]
         background = torch.tensor(bg_color, dtype=torch.float32, device="cuda")
 
         if not skip_train:
-             render_set(dataset.model_path, "train", scene.loaded_iter, scene.getTrainCameras(), gaussians, pipeline, background, dataset.train_test_exp, separate_sh)
-
+             render_set(dataset.model_path, "images_train", scene_images.loaded_iter, scene_images.getTrainCameras(), gaussians_images, pipeline, background, dataset.train_test_exp, separate_sh)
+             render_set(dataset.model_path, "nir_train", scene_nir.loaded_iter, scene_nir.getTrainCameras(), gaussians_nir, pipeline, background, dataset.train_test_exp, separate_sh)
         if not skip_test:
-             render_set(dataset.model_path, "test", scene.loaded_iter, scene.getTestCameras(), gaussians, pipeline, background, dataset.train_test_exp, separate_sh)
-
+             render_set(dataset.model_path, "images_test", scene_images.loaded_iter, scene_images.getTestCameras(), gaussians_images, pipeline, background, dataset.train_test_exp, separate_sh)
+             render_set(dataset.model_path, "nir_test", scene_nir.loaded_iter, scene_nir.getTestCameras(), gaussians_nir, pipeline, background, dataset.train_test_exp, separate_sh)
 if __name__ == "__main__":
     # Set up command line argument parser
     parser = ArgumentParser(description="Testing script parameters")
